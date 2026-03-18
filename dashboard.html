@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blackboard Productivity - Dashboard</title>
+<style>
+  /* GENERAL */
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #000;
+    color: #fff;
+    font-family: 'Segoe UI', sans-serif;
+  }
+  nav {
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 0;
+    background-color: #111;
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+  }
+  nav a {
+    color: #fff;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 14px;
+  }
+  nav a:hover {
+    color: #00ff99;
+  }
+
+  /* XP */
+  #xp {
+    position: fixed;
+    top: 20px;
+    right: 30px;
+    font-size: 20px;
+    color: #00ff99;
+    font-weight: bold;
+  }
+
+  /* Plus button */
+  #addTaskBtn {
+    display: block;
+    margin: 80px auto 20px auto;
+    background-color: #00ff99;
+    color: #000;
+    border: none;
+    font-size: 24px;
+    padding: 10px 20px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  #addTaskBtn:hover {
+    background-color: #00cc77;
+  }
+
+  /* TASK BOX */
+  .task-box, .task-card {
+    background-color: #111;
+    margin: 10px auto;
+    padding: 10px;
+    width: 80%;
+    border-radius: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: 0.3s;
+  }
+  .task-box input {
+    flex: 1;
+    background-color: #222;
+    color: #fff;
+    border: none;
+    padding: 5px;
+    font-size: 16px;
+  }
+  button.done, button.delete, button.addMore {
+    background-color: #00ff99;
+    border: none;
+    padding: 5px 10px;
+    margin-left: 5px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  button.done:hover, button.delete:hover, button.addMore:hover {
+    background-color: #00cc77;
+  }
+  button.addMore {
+    width: 100%;
+    margin: 10px auto;
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<div id="xp">XP: 0 | Level: 1</div>
+
+<button id="addTaskBtn">+</button>
+
+<div id="tasksContainer"></div>
+
+<nav>
+  <a href="dashboard.html">Dashboard</a>
+  <a href="profile.html">Profile</a>
+  <a href="leaderboard.html">Leaderboard</a>
+</nav>
+
+<script>
+let xp = parseInt(localStorage.getItem('xp')) || 0;
+let level = parseInt(localStorage.getItem('level')) || 1;
+
+const xpDisplay = document.getElementById('xp');
+const tasksContainer = document.getElementById('tasksContainer');
+const addTaskBtn = document.getElementById('addTaskBtn');
+
+function updateDisplay() {
+  xpDisplay.textContent = `XP: ${xp} | Level: ${level}`;
+}
+
+updateDisplay();
+
+// XP required for next level
+function xpForNextLevel(lvl) {
+  return lvl === 1 ? 500 : Math.min(500 * Math.pow(2, lvl-1), 1000000);
+}
+
+// Add a new task box
+function addTaskBox() {
+  const box = document.createElement('div');
+  box.className = 'task-box';
+
+  const input = document.createElement('input');
+  input.placeholder = 'Type your task...';
+
+  const doneBtn = document.createElement('button');
+  doneBtn.textContent = 'Done';
+  doneBtn.className = 'done';
+  doneBtn.addEventListener('click', () => completeTask(box, input.value));
+
+  const deleteBtn = document.createElement('button');
+  deleteBtn.textContent = 'X';
+  deleteBtn.className = 'delete';
+  deleteBtn.addEventListener('click', () => box.remove());
+
+  box.appendChild(input);
+  box.appendChild(doneBtn);
+  box.appendChild(deleteBtn);
+
+  tasksContainer.appendChild(box);
+
+  // Add "Add another to-do?" if not already
+  if (!document.querySelector('.addMore')) {
+    const addMore = document.createElement('button');
+    addMore.textContent = 'Add another to-do?';
+    addMore.className = 'addMore';
+    addMore.addEventListener('click', () => {
+      addTaskBox();
+      addTaskBox();
+    });
+    tasksContainer.appendChild(addMore);
+  }
+}
+
+// Complete task
+function completeTask(box, text) {
+  if (!text) return;
+
+  xp += 10; // XP per task
+  const nextLvlXP = xpForNextLevel(level);
+  if (xp >= nextLvlXP && level < 30) {
+    xp -= nextLvlXP;
+    level++;
+    alert(`Level Up! You are now Level ${level}`);
+  }
+
+  localStorage.setItem('xp', xp);
+  localStorage.setItem('level', level);
+  updateDisplay();
+
+  box.className = 'task-card';
+  box.innerHTML = '';
+  const span = document.createElement('span');
+  span.textContent = text;
+  const deleteBtn = document.createElement('button');
+  deleteBtn.textContent = 'X';
+  deleteBtn.className = 'delete';
+  deleteBtn.addEventListener('click', () => box.remove());
+
+  box.appendChild(span);
+  box.appendChild(deleteBtn);
+}
+
+// Event listener for main plus button
+addTaskBtn.addEventListener('click', addTaskBox);
+
+</script>
+
+</body>
+</html>
